@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Korsan Ansiklopedisi ve Balık Avı</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        :root { --wood: #3e2723; --parchment: #f4e4bc; --gold: #d4af37; --ocean: #002129; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background: #1a0f00 url('https://www.transparenttextures.com/patterns/wood-pattern.png'); 
+            font-family: 'Special Elite', cursive; 
+            overflow-x: hidden;
+        }
+
+        /* Ana Konteyner */
+        #main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px;
+            transition: transform 2s ease-in, opacity 1s;
+        }
+
+        /* Bilgi Kartı (Seyir Defteri) */
+        .logbook {
+            background: var(--parchment);
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            padding: 40px;
+            max-width: 900px;
+            border: 10px double var(--wood);
+            box-shadow: 0 0 50px rgba(0,0,0,0.7);
+            transform: rotate(-0.5deg);
+            margin-bottom: 30px;
+        }
+
+        h1, h2 { font-family: 'Pirata One'; color: var(--wood); text-align: center; margin-bottom: 20px; }
+        h1 { font-size: 3.5rem; }
+        
+        .info-text { font-size: 1rem; line-height: 1.6; color: #2b1d0e; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .info-item { background: rgba(0,0,0,0.05); padding: 15px; border-radius: 5px; border-left: 4px solid var(--wood); }
+
+        /* Batır Butonu */
+        .sink-box { text-align: center; margin-top: 20px; }
+        .anchor-btn {
+            background: var(--wood);
+            color: var(--gold);
+            border: 3px solid var(--gold);
+            padding: 20px 50px;
+            font-family: 'Pirata One';
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .anchor-btn:hover { transform: scale(1.1) rotate(2deg); background: #5d4037; }
+
+        /* Oyun Alanı (Başlangıçta Gizli) */
+        #game-canvas {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #004455 0%, #001219 100%); cursor: crosshair;
+        }
+        .ui { position: absolute; top: 20px; width: 100%; text-align: center; color: var(--gold); font-size: 2.5rem; font-family: 'Pirata One'; z-index: 100; }
+        .fish { position: absolute; font-size: 45px; user-select: none; transition: left 4s linear; z-index: 50; cursor: pointer; }
+
+        /* Animasyon */
+        .sinking-effect { transform: translateY(1500px) rotate(15deg) !important; opacity: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="main-content">
+        <div class="logbook">
+            <h1>🏴‍☠️ KORSANLIK TARİHİ</h1>
+            <div class="info-text">
+                <p>Korsanlar, genellikle deniz yollarında ganimet amaçlı gemilere saldıran, belirli bir devlete bağlı olmayan veya özel izinle savaşan deniz haydutlarıdır.</p>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>⏳ Altın Çağ:</strong> 1650-1730 arası Karayipler'de yaşandı. Karasakal ve Bartholomew Roberts bu dönemin ikonlarıdır.
+                    </div>
+                    <div class="info-item">
+                        <strong>💰 Ganimet Mitleri:</strong> Hazineler gömülmez, genellikle limanlarda hemen harcanırdı.
+                    </div>
+                    <div class="info-item">
+                        <strong>📜 Korsan Kanunu:</strong> Gemilerde demokratik bir yönetim ve katı disiplin kuralları uygulanırdı.
+                    </div>
+                    <div class="info-item">
+                        <strong>🌊 Modern Dönem:</strong> Bugün hala Somali ve Malakka Boğazı'nda kargo gemilerini hedef almaktadırlar.
+                    </div>
+                </div>
+                
+                <p style="margin-top: 20px; font-style: italic; text-align: center;">"Korsan yaşamı kısa sürer, şiddet ve hastalıklar nedeniyle aktif kariyerleri sadece birkaç yıldır."</p>
+            </div>
+        </div>
+
+        <div class="sink-box">
+            <button class="anchor-btn" onclick="startSinking()">⚓ GEMİYİ BATIR! ⚓</button>
+        </div>
+    </div>
+
+    <div id="game-canvas">
+        <div class="ui">SKOR: <span id="score">0</span> | OKSİJEN: %<span id="oxy">100</span></div>
+    </div>
+
+    <script>
+        function startSinking() {
+            const content = document.getElementById('main-content');
+            content.classList.add('sinking-effect');
+            
+            setTimeout(() => {
+                content.style.display = 'none';
+                document.getElementById('game-canvas').style.display = 'block';
+                initGame();
+            }, 2000);
+        }
+
+        function initGame() {
+            let score = 0;
+            let oxy = 100;
+            const canvas = document.getElementById('game-canvas');
+            const scoreDisp = document.getElementById('score');
+            const oxyDisp = document.getElementById('oxy');
+
+            const timer = setInterval(() => {
+                oxy--;
+                oxyDisp.innerText = oxy;
+                if(oxy <= 0) {
+                    clearInterval(timer);
+                    clearInterval(spawner);
+                    alert("Oksijen Bitti! Topladığın Ganimet: " + score);
+                    location.reload();
+                }
+            }, 600);
+
+            const spawner = setInterval(() => {
+                const fish = document.createElement('div');
+                fish.className = 'fish';
+                const isGold = Math.random() > 0.8;
+                fish.innerHTML = isGold ? '🐠' : '🐟';
+                fish.style.top = (Math.random() * 70 + 15) + 'vh';
+                fish.style.left = '-100px';
+                canvas.appendChild(fish);
+
+                setTimeout(() => { fish.style.left = '110vw'; }, 100);
+
+                fish.onmousedown = () => {
+                    score += isGold ? 50 : 10;
+                    scoreDisp.innerText = score;
+                    fish.innerHTML = '🫧';
+                    setTimeout(() => fish.remove(), 200);
+                };
+
+                setTimeout(() => fish.remove(), 5000);
+            }, 800);
+        }
+    </script>
+</body>
+</html>
